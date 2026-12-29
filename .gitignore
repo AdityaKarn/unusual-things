@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local mode database
+/.local-archive
+!.env.example
+/test-results
+/playwright-report

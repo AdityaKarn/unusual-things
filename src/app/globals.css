@@ -1,26 +1,97 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-*: initial;
+  --color-paper: #f3f0e8;
+  --color-ink: #282923;
+  --color-red: #a94e3b;
+  --color-sage: #758071;
+  --color-stock: #d9d2c3;
+  /* Ink and card stock, thinned with paper. Used for secondary text and quiet fills. */
+  --color-ink-soft: #5b5c53;
+  --color-stock-soft: #e9e4d9;
+
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+
+  --text-meta: 0.78rem;
+  --text-meta--line-height: 1.45;
+  --text-small: 0.9rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --text-lead--line-height: 1.5;
+  --text-entry: clamp(1.35rem, 1.25rem + 0.4vw, 1.55rem);
+  --text-entry--line-height: 1.2;
+  --text-title: clamp(1.9rem, 1.5rem + 1.6vw, 2.75rem);
+  --text-title--line-height: 1.12;
+  --text-head: clamp(2.5rem, 1.9rem + 2.8vw, 4.5rem);
+  --text-head--line-height: 1.03;
+  --text-display: clamp(2.85rem, 1.6rem + 5vw, 6.4rem);
+  --text-display--line-height: 0.98;
+
+  --breakpoint-xs: 26rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 1.5rem; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-red); color: var(--color-paper); }
+  :focus-visible { outline: 2px solid var(--color-red); outline-offset: 3px; }
+  button, summary, select, label[for], input[type="checkbox"] { cursor: pointer; }
+  button:disabled { cursor: default; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(40 41 35 / 0.45); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@layer components {
+  .wrap { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3.5rem); }
+  .meta { font-family: var(--font-mono); font-size: var(--text-meta); line-height: 1.45; color: var(--color-ink-soft); }
+
+  .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; text-decoration-color: var(--color-red); transition: color 180ms; }
+  .link:hover { color: var(--color-red); }
+
+  /* The underline is drawn from the left on hover. */
+  .nav-link { position: relative; padding-block: 0.35rem; }
+  .nav-link::after { content: ""; position: absolute; inset: auto 0 0.2rem; height: 1px; background: var(--color-red); transform: scaleX(0); transform-origin: left; transition: transform 200ms ease-out; }
+  .nav-link:hover::after, .nav-link[aria-current]::after { transform: scaleX(1); }
+
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.7rem 1.35rem; border: 1px solid var(--color-ink); background: var(--color-ink); color: var(--color-paper); font-size: 0.95rem; font-weight: 500; line-height: 1.2; transition: background 180ms, color 180ms, border-color 180ms; }
+  .button:hover:not(:disabled) { background: var(--color-red); border-color: var(--color-red); }
+  .button:disabled { opacity: 0.55; }
+  .button-quiet { background: transparent; color: var(--color-ink); }
+  .button-quiet:hover:not(:disabled) { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .button-small { min-height: 2.5rem; padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+
+  .arrow { display: inline-block; transition: transform 200ms ease-out; }
+  .group:hover .arrow, a:hover > .arrow, button:hover > .arrow { transform: translate(3px, 0); }
+  .group:hover .arrow-up, a:hover > .arrow-up, button:hover > .arrow-up { transform: translate(2px, -2px); }
+
+  .field { width: 100%; border: 1px solid var(--color-sage); background: transparent; padding: 0.7rem 0.85rem; font-size: 1rem; line-height: 1.5; border-radius: 0; }
+  .field::placeholder { color: var(--color-ink-soft); opacity: 0.85; }
+  .field:hover { border-color: var(--color-ink); }
+  .field[aria-invalid="true"] { border-color: var(--color-red); box-shadow: inset 3px 0 0 var(--color-red); }
+  select.field { appearance: none; padding-right: 2.25rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%23282923'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.9rem center; }
+  .checkbox { appearance: none; flex: none; width: 1.25rem; height: 1.25rem; border: 1px solid var(--color-ink); }
+  .checkbox:checked { background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23f3f0e8' stroke-width='2'%3E%3Cpath d='m4 9.5 3.2 3.2L14 5.5'/%3E%3C/svg%3E") center / contain; }
+
+  /* A rubber stamp, for the rare moments that deserve one. */
+  .stamp { display: inline-block; border: 2px solid currentColor; outline: 1px solid currentColor; outline-offset: 3px; padding: 0.5rem 0.95rem; color: var(--color-red); font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.4; text-align: center; }
+
+  .drawn { animation: draw 600ms 250ms ease-out backwards; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes draw { from { clip-path: inset(-50% 100% -50% 0); } to { clip-path: inset(-50% -1% -50% 0); } }
+
+/* The whole row is the target; the title carries the link. */
+@utility row-link {
+  &::after { content: ""; position: absolute; inset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
