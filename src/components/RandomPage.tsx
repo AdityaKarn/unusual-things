@@ -12,7 +12,7 @@ export function RandomPage({ initial }: { initial: Habit | null }) {
       </div>
       <div className="lg:col-span-7 lg:col-start-6">
         {random.habit ? (
-          <><RandomCard habit={random.habit} /><div className="mt-10"><RandomActions {...random} habit={random.habit} /></div></>
+          <><div className="[--hole:var(--color-paper)]"><RandomCard habit={random.habit} /></div><div className="mt-8"><RandomActions {...random} habit={random.habit} /></div></>
         ) : <p className="font-serif text-title">Nothing unusual found here. Yet.</p>}
       </div>
     </div>

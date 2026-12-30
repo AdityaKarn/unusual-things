@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Category, HabitPage, Overview } from "@/lib/archive/types";
 import { type ArchiveState, MAX_SHOWN, PAGE_SIZE, parseState, resultKey, SORTS, toParams } from "@/lib/filters";
 import { plural } from "@/lib/format";
-import { ArchiveFilters, type Change, FilterDrawer, SortSelect } from "./ArchiveFilters";
+import { ActiveSlips, ArchiveFilters, type Change, FilterDrawer, SortSelect } from "./ArchiveFilters";
 import { ArchiveList } from "./ArchiveList";
 import { ArchiveSearch } from "./ArchiveSearch";
 import { ViewSwitcher } from "./ViewSwitcher";
@@ -101,21 +101,23 @@ export function ArchiveBrowser({ initial, initialKey, categories, tags, lockedCa
 
   return (
     <div>
-      <div className="flex flex-col gap-x-8 gap-y-4 md:flex-row md:items-end">
-        <ArchiveSearch value={draft} onChange={search} placeholder={lockedCategory ? "Search this classification" : "Spoons, doors, strangers"} />
-        <div className="flex items-center gap-3 md:gap-6">
+      <ArchiveSearch value={draft} onChange={search} placeholder={lockedCategory ? "Search this classification" : "Spoons, doors, strangers"} />
+      <p className="mt-2.5 text-small text-ink-soft">Looks through titles, descriptions, tags and field notes. An archive number works too.</p>
+      <div className="mt-8 max-md:hidden"><ArchiveFilters {...filters} /></div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 md:mt-10">
+        <div className="flex items-center gap-3 max-md:w-full md:order-2 md:gap-6">
           <FilterDrawer {...filters} active={active} total={same ? data.total : null} onClear={clear} />
           <SortSelect state={state} change={change} />
           <ViewSwitcher view={state.view} onChange={(view) => change({ view })} />
         </div>
-      </div>
-      <div className="mt-6 border-b border-stock max-md:hidden"><ArchiveFilters {...filters} /></div>
-
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 py-2">
-        <p role="status" className="meta">
+        <p role="status" className="font-serif text-entry">
           {error ? "The archive did not answer" : !same ? "Looking through the drawers" : `${plural(data.total, "entry", "entries")}, ${SORTS[state.sort].toLowerCase()}`}
         </p>
-        {(active > 0 || state.q) && <button type="button" onClick={clear} className="link min-h-11 text-small">Clear all</button>}
+      </div>
+      <div className="mb-5 mt-3 flex min-h-3 flex-wrap items-center gap-x-5 gap-y-2">
+        <ActiveSlips state={state} change={change} categories={filters.categories} />
+        {(active > 0 || state.q) && <button type="button" onClick={clear} className="link min-h-9 text-small max-md:min-h-11">Clear all</button>}
       </div>
 
       {error ? (
@@ -138,7 +140,7 @@ export function ArchiveBrowser({ initial, initialKey, categories, tags, lockedCa
           <div aria-busy={loading} className={`transition-opacity duration-200 ${same ? "" : "opacity-45"}`}>
             <AnimatePresence mode="wait" initial={false}>
               <m.div key={`${data.key}|${state.view}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.13 }}>
-                <ArchiveList habits={data.items} view={state.view} showCount={state.sort === "acknowledged"} />
+                <ArchiveList habits={data.items} view={state.view} showCount={state.sort === "acknowledged"} guides={data.key === "" || data.key === "sort=oldest"} />
               </m.div>
             </AnimatePresence>
           </div>

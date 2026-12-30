@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Category, Overview } from "@/lib/archive/types";
 import { type ArchiveState, SORTS, type Sort } from "@/lib/filters";
+import { ClassMark } from "./ClassMark";
+import { useCloseWhenWide } from "./useWide";
 
 export type Change = (patch: Partial<ArchiveState>) => void;
 type Props = { state: ArchiveState; change: Change; categories: Category[] | null; tags: Overview["tags"] };
@@ -21,7 +23,7 @@ function Toggle({ on, onClick, children, count }: { on: boolean; onClick: () => 
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <fieldset className="grid gap-x-6 border-t border-stock py-3 md:grid-cols-[7rem_1fr] md:py-2">
+    <fieldset className="grid gap-x-6 border-b border-stock py-3 md:grid-cols-[4rem_1fr]">
       <legend className="sr-only">{label}</legend>
       <span aria-hidden className="py-1 text-small font-medium">{label}</span>
       <div className="flex flex-wrap gap-x-5 gap-y-0.5">{children}</div>
@@ -36,9 +38,19 @@ export function ArchiveFilters({ state, change, categories, tags }: Props) {
   return (
     <div>
       {categories && (
-        <Row label="Classification">
-          {categories.map((c) => <Toggle key={c.id} on={state.categories.includes(c.slug)} count={c.count} onClick={() => change({ categories: flip(state.categories, c.slug) })}>{c.name}</Toggle>)}
-        </Row>
+        <fieldset>
+          <legend className="sr-only">Classification</legend>
+          <div className="cabinet md:grid-cols-5 max-md:!border-t-0">
+            {categories.map((c) => (
+              <button key={c.id} type="button" aria-pressed={state.categories.includes(c.slug)} onClick={() => change({ categories: flip(state.categories, c.slug) })}
+                className="group/c flex min-h-12 items-center gap-3 px-3 py-2 text-left text-small leading-tight transition-colors duration-200 hover:bg-stock-soft hover:text-red aria-pressed:bg-ink aria-pressed:text-paper md:min-h-[3.75rem]">
+                <ClassMark code={c.code} />
+                <span className="flex-1">{c.name}</span>
+                <span className="self-center font-mono text-[0.72rem] opacity-75">{c.count}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
       )}
       {tags.length > 0 && (
         <Row label="Tags">
@@ -61,10 +73,32 @@ export function SortSelect({ state, change }: { state: ArchiveState; change: Cha
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2.5 text-small md:flex-none">
       <label htmlFor={id} className="max-md:sr-only">Order</label>
-      <select id={id} value={state.sort} onChange={(e) => change({ sort: e.target.value as Sort })} className="field !min-h-11 !py-2 !text-small md:!w-auto">
+      <select id={id} value={state.sort} onChange={(e) => change({ sort: e.target.value as Sort })} className="field !min-h-11 !border-sage !py-2 !text-small md:!w-auto">
         {options.map((s) => <option key={s} value={s}>{SORTS[s]}</option>)}
       </select>
     </div>
+  );
+}
+
+/** What is currently narrowing the list. Each slip can be taken off on its own. */
+export function ActiveSlips({ state, change, categories }: { state: ArchiveState; change: Change; categories: Category[] | null }) {
+  const slips: { key: string; label: string; code?: string; off: () => void }[] = [
+    ...(categories ?? []).filter((c) => state.categories.includes(c.slug)).map((c) => ({ key: c.slug, label: c.name, code: c.code, off: () => change({ categories: flip(state.categories, c.slug) }) })),
+    ...state.tags.map((t) => ({ key: `tag-${t}`, label: t, off: () => change({ tags: flip(state.tags, t) }) })),
+    ...(state.recent ? [{ key: "recent", label: "Last 30 days", off: () => change({ recent: false }) }] : []),
+    ...(state.origin ? [{ key: "origin", label: state.origin === "curated" ? "Curated" : "Contributed", off: () => change({ origin: "" as const }) }] : []),
+  ];
+  if (!slips.length) return null;
+  return (
+    <ul aria-label="Active filters" className="flex flex-wrap gap-2">
+      {slips.map((s) => (
+        <li key={s.key}>
+          <button type="button" onClick={s.off} aria-label={`Remove filter: ${s.label}`} className="flex min-h-9 items-center gap-2 border border-sage bg-stock-soft px-3 text-small transition-colors duration-200 hover:border-red hover:text-red max-md:min-h-11">
+            {s.code && <ClassMark code={s.code} className="size-4" />}{s.label}<span aria-hidden className="text-[1.1em] leading-none">×</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -72,6 +106,7 @@ export function SortSelect({ state, change }: { state: ArchiveState; change: Cha
 export function FilterDrawer({ active, total, onClear, ...props }: Props & { active: number; total: number | null; onClear: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
+  useCloseWhenWide(useCallback(() => setOpen(false), []));
   useEffect(() => {
     if (open && !ref.current?.open) ref.current?.showModal();
     if (!open) ref.current?.close();

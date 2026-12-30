@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArchiveBrowser } from "@/components/ArchiveBrowser";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ClassStamp } from "@/components/ClassStamp";
 import { PageHeading } from "@/components/PageHeading";
 import { getOverview, searchHabits } from "@/lib/archive";
 import { fromRecord, parseState, resultKey } from "@/lib/filters";
@@ -31,7 +32,7 @@ export default async function Classification({ params, searchParams }: Props) {
   return (
     <div className="wrap">
       <Breadcrumbs trail={[["Classifications", "/classifications"], [category.name]]} />
-      <PageHeading title={category.name} aside={`${category.code}, ${plural(category.count, "entry", "entries")}`}>{category.description}</PageHeading>
+      <PageHeading title={category.name} stamp={<ClassStamp code={category.code} name={category.name} />} aside={`${category.code}, ${plural(category.count, "entry", "entries")}`}>{category.description}</PageHeading>
       <ArchiveBrowser key={slug} initial={initial} initialKey={resultKey(state)} categories={overview.categories} tags={tags} lockedCategory={slug} />
     </div>
   );

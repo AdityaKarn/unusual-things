@@ -34,7 +34,8 @@ export function SubmissionForm({ categories, token, today }: Props) {
   }
 
   return (
-    <form ref={form} action={action} onSubmit={keepValues(action)} noValidate className="relative space-y-8">
+    <form ref={form} action={action} onSubmit={keepValues(action)} noValidate className="index-card space-y-8 px-5 pb-16 pt-5 [--hole:var(--color-paper)] sm:px-9 sm:pt-7">
+      <p aria-hidden className="flex items-baseline justify-between gap-4 border-b border-red pb-4 font-mono text-[1.02rem]"><span>UH-<span className="ml-1 inline-block w-16 border-b border-ink" /></span><span className="meta">{today}</span></p>
       <Field name="title" label="Habit title" hint="A few words, as it might appear in a catalogue. “The favourite spoon”, for example." required max={90} state={state} />
       <Field name="description" label="Habit description" hint="What happens, and when. Small details are the interesting part." required max={900} rows={5} state={state} />
       <Field name="category" label="Classification" required state={state} options={categories.map((c) => ({ value: c.slug, label: c.name }))} />

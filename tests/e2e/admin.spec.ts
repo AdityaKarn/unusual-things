@@ -51,7 +51,7 @@ test("classifications, tags, featuring and withdrawal", async ({ page }, info) =
   const before = await page.getByText(/^UH-\d+$/).textContent();
   await page.getByRole("button", { name: "Approve and publish" }).click();
   await page.goto("/index/the-second-goodbye");
-  await expect(page.locator("header p").getByText(before!)).toBeVisible();
+  await expect(page.locator("article > div > p").getByText(before!)).toBeVisible();
   await page.goto("/admin?tab=statistics");
   await expect(page.getByRole("heading", { name: "Entries", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();

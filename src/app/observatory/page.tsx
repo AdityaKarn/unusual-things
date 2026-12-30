@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArchiveList } from "@/components/ArchiveList";
+import { ClassificationLabel } from "@/components/ClassificationLabel";
 import { PageHeading } from "@/components/PageHeading";
 import { getOverview, searchHabits } from "@/lib/archive";
 import { parseState } from "@/lib/filters";
@@ -33,7 +34,7 @@ export default async function Observatory() {
           <table className="w-full border-t border-ink text-left">
             <thead className="text-small text-ink-soft"><tr><th scope="col" className="py-2 font-normal">Classification</th><th scope="col" className="py-2 text-right font-normal">Entries</th><th scope="col" className="py-2 text-right font-normal">Acknowledged</th></tr></thead>
             <tbody>{[...o.categories].sort((a, b) => b.count - a.count).map((c) => (
-              <tr key={c.id} className="border-t border-stock"><th scope="row" className="py-2.5 font-serif text-lead font-normal"><Link href={`/classifications/${c.slug}`} className="hover:text-red">{c.name}</Link></th><td className="py-2.5 text-right font-mono text-small">{c.count}</td><td className="py-2.5 text-right font-mono text-small">{c.acknowledgements}</td></tr>
+              <tr key={c.id} className="border-t border-stock"><th scope="row" className="py-2.5 font-serif text-lead font-normal"><ClassificationLabel code={c.code} name={c.name} slug={c.slug} className="!gap-3 !text-lead" /></th><td className="py-2.5 text-right font-mono text-small">{c.count}</td><td className="py-2.5 text-right font-mono text-small">{c.acknowledgements}</td></tr>
             ))}</tbody>
           </table>
         </section>
