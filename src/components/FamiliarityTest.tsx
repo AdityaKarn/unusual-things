@@ -1,8 +1,8 @@
 "use client";
-import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { Habit } from "@/lib/archive/types";
 import { ArchiveList } from "./ArchiveList";
+import { RandomCard } from "./RandomEntry";
 
 function verdict(n: number, of: number) {
   if (n === 0) return "Either you are entirely ordinary or you are not telling us something.";
@@ -61,14 +61,7 @@ export function FamiliarityTest({ habits }: { habits: Habit[] }) {
       </div>
       <div className="lg:col-span-7 lg:col-start-6">
         <p className="meta mb-5" role="status">{n + 1} of {habits.length}</p>
-        <div className="grid border-t border-ink pt-8 sm:min-h-[19rem]" aria-live="polite">
-          <AnimatePresence initial={false}>
-            <m.div key={habit.id} className="col-start-1 row-start-1" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.18 }}>
-              <h2 className="text-head">{habit.title}</h2>
-              <p className="mt-5 max-w-[50ch] text-lead text-ink-soft">{habit.description}</p>
-            </m.div>
-          </AnimatePresence>
-        </div>
+        <div className="[--hole:var(--color-paper)]"><RandomCard habit={habit} /></div>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:flex">
           <button type="button" className="button sm:min-w-40" onClick={() => setAnswers([...answers, true])}>I do this</button>
           <button type="button" className="button button-quiet sm:min-w-40" onClick={() => setAnswers([...answers, false])}>Not me</button>

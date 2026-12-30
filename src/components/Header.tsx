@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
+import { useCloseWhenWide } from "./useWide";
 
-const NAV = [["/index", "Index"], ["/classifications", "Classifications"], ["/about", "About"]] as const;
-const MORE = [["/random", "A random entry"], ["/familiarity", "The Familiarity Test"], ["/observatory", "The Observatory"]] as const;
+const NAV = [["/index", "Index"], ["/classifications", "Classifications"], ["/random", "Random"], ["/about", "About"]] as const;
+const MORE = [["/familiarity", "The Familiarity Test"], ["/observatory", "The Observatory"]] as const;
 
 export function Header() {
   // The archive is served from /archive internally; treat both names as the same place.
@@ -15,6 +16,7 @@ export function Header() {
   const dialog = useRef<HTMLDialogElement>(null);
   const here = (href: string) => (path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined);
 
+  useCloseWhenWide(useCallback(() => setOpenAt(null), []));
   useEffect(() => {
     const d = dialog.current;
     if (open && !d?.open) d?.showModal();
@@ -43,7 +45,7 @@ export function Header() {
               <Link key={href} href={href} aria-current={here(href)} className="border-t border-stock py-4 font-serif text-title aria-[current]:text-red">{label}</Link>
             ))}
             <div className="flex flex-col border-t border-stock pt-5">
-              {MORE.map(([href, label]) => <Link key={href} href={href} className="py-2.5 text-body">{label}</Link>)}
+              {MORE.map(([href, label]) => <Link key={href} href={href} aria-current={here(href)} className="py-2.5 text-body aria-[current]:text-red">{label}</Link>)}
             </div>
             <Link href="/submit" className="button mt-auto w-full">Submit an observation</Link>
           </nav>

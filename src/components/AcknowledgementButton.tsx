@@ -13,6 +13,8 @@ export function AcknowledgementButton({ habitId, initialCount, initialOn }: { ha
   const [error, setError] = useState("");
 
   async function toggle() {
+    // Ignored rather than disabled while saving, so keyboard focus stays on the button.
+    if (busy) return;
     const before = { on, count };
     setBusy(true);
     setError("");
@@ -31,11 +33,11 @@ export function AcknowledgementButton({ habitId, initialCount, initialOn }: { ha
   }
 
   return (
-    <section aria-labelledby="ack" className="border-y border-ink py-7">
+    <section aria-labelledby="ack" className="relative border-y border-ink py-7">
       <h2 id="ack" className="font-mono text-meta tracking-normal">DO YOU DO THIS TOO?</h2>
       <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <button type="button" onClick={toggle} disabled={busy} aria-pressed={on}
-          className={`button min-w-44 disabled:!opacity-100 ${on ? "!border-red !bg-red" : "button-quiet"}`}>
+        <button type="button" onClick={toggle} aria-busy={busy} aria-pressed={on}
+          className={`button min-w-44 ${on ? "!border-red !bg-red" : "button-quiet"}`}>
           {on && <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m2.5 8.5 3.5 3.5 7.5-8" /></svg>}
           I do this too.
         </button>
@@ -48,6 +50,11 @@ export function AcknowledgementButton({ habitId, initialCount, initialOn }: { ha
           <span role="status" className="text-small text-ink-soft">{sentence(on, count)}</span>
         </p>
       </div>
+      <AnimatePresence initial={false}>
+        {on && (
+          <m.p aria-hidden className="stamp pointer-events-none absolute right-2 top-5 max-sm:hidden" initial={{ opacity: 0, scale: 1.35, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: -4 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: "easeIn" }}>SO DO I</m.p>
+        )}
+      </AnimatePresence>
       {on && <p className="mt-3 text-small text-ink-soft">Press again to take it back.</p>}
       {error && <p role="alert" className="mt-3 text-small text-red">{error}</p>}
     </section>

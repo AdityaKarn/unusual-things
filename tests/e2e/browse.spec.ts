@@ -125,3 +125,35 @@ test("navigation works on this screen size and nothing overflows", async ({ page
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   }
 });
+
+test("active filters can be taken off one at a time", async ({ page }) => {
+  await page.goto("/index?class=domestic-rituals,object-attachment&tags=kitchen&view=cards");
+  await expect(status(page)).toHaveText(/^3 entries/);
+  await page.getByRole("button", { name: "Remove filter: Domestic rituals" }).click();
+  await expect(status(page)).toHaveText(/^1 entry/);
+  await page.getByLabel("Order").selectOption("oldest");
+  await page.getByRole("button", { name: "list" }).click();
+  await expect(page).toHaveURL(/class=object-attachment&tags=kitchen&sort=oldest$/);
+  await page.getByRole("button", { name: "Remove filter: kitchen" }).click();
+  await expect(status(page)).toHaveText(/^4 entries/);
+});
+
+test("a chosen card can be pulled from the homepage drawer", async ({ page }) => {
+  await page.goto("/");
+  const random = page.getByRole("region", { name: "I wonder if anyone else does this." });
+  const edge = random.getByRole("list", { name: "Cards in the drawer" }).getByRole("button").last();
+  const number = (await edge.textContent())!.slice(0, 7);
+  await edge.click();
+  await expect(random.getByRole("article").last()).toContainText(number);
+  await expect(random.getByRole("button", { name: "Another one" })).toBeFocused();
+});
+
+test("widening the window closes the mobile menu", async ({ page }) => {
+  test.skip(!isMobile(page), "Small screens only.");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Classifications" }).click();
+  await expect(page).toHaveURL("/classifications");
+});

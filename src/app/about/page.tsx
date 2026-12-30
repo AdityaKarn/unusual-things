@@ -15,7 +15,7 @@ function Part({ title, note, children }: { title: string; note?: React.ReactNode
     <section className="grid gap-x-10 gap-y-4 border-t border-stock py-10 lg:grid-cols-12">
       <h2 className="text-title lg:col-span-4">{title}</h2>
       <div className="max-w-[62ch] space-y-4 text-lead lg:col-span-5">{children}</div>
-      {note && <p className="max-w-[32ch] font-serif italic text-ink-soft lg:col-span-3">{note}</p>}
+      {note && <p className="marginal max-w-[32ch] self-start border-l border-red pl-4 lg:col-span-3">{note}</p>}
     </section>
   );
 }

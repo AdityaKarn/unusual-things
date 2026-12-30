@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AcknowledgementButton } from "@/components/AcknowledgementButton";
+import { ArchiveNumber } from "@/components/ArchiveNumber";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ClassificationLabel } from "@/components/ClassificationLabel";
+import { ClassStamp } from "@/components/ClassStamp";
 import { FieldNoteForm } from "@/components/FieldNoteForm";
 import { FieldNoteList } from "@/components/FieldNoteList";
 import { ReportButton } from "@/components/ReportButton";
+import { SectionHead } from "@/components/SectionHead";
 import { ShareLinks } from "@/components/ShareLinks";
 import { gated, getHabit } from "@/lib/archive";
 import { clip, formatDate } from "@/lib/format";
@@ -44,8 +47,11 @@ export default async function HabitRecord({ params }: Props) {
     <div className="wrap">
       <Breadcrumbs trail={[["Index", "/index"], [habit.category_name, `/classifications/${habit.category_slug}`], [habit.archive_number]]} />
       <article className="mt-10 grid gap-x-10 gap-y-12 lg:mt-16 lg:grid-cols-12">
-        <header className="lg:col-span-9 lg:col-start-4">
-          <p className="meta mb-6 text-ink">{habit.archive_number}</p>
+        <div className="flex items-start justify-between gap-6 lg:col-span-3 lg:flex-col lg:gap-8">
+          <p><ArchiveNumber value={habit.archive_number} size="large" /></p>
+          <ClassStamp code={habit.category_code} name={habit.category_name} className="mr-2 lg:ml-2" />
+        </div>
+        <header className="-mt-4 lg:col-span-9 lg:mt-0">
           <h1 className="text-display">{habit.title}</h1>
         </header>
 
@@ -68,7 +74,7 @@ export default async function HabitRecord({ params }: Props) {
             <ReportButton habitId={habit.id} token={token} label="Report this entry" />
           </div>
           <section aria-labelledby="notes" className="mt-16">
-            <h2 id="notes" className="text-title">Field notes</h2>
+            <h2 id="notes" className="border-t border-ink pt-5 text-title">Field notes</h2>
             <FieldNoteList notes={notes} token={token} />
             <FieldNoteForm key={habit.id} habitId={habit.id} token={token} />
           </section>
@@ -77,13 +83,13 @@ export default async function HabitRecord({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-24">
-          <h2 id="related" className="text-title">Related peculiarities</h2>
-          <ul className="mt-7 grid border-t border-ink sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-stock">
+          <SectionHead id="related" title="Related peculiarities" />
+          <ul className="cabinet !border-t-stock sm:grid-cols-2 lg:grid-cols-4">
             {related.map((r) => (
-              <li key={r.id} className="group relative border-b border-stock py-6 transition-colors duration-200 hover:bg-stock-soft sm:px-5 lg:first:pl-0">
-                <p className="meta">{r.archive_number}</p>
+              <li key={r.id} className="group relative flex flex-col p-5 transition-colors duration-200 hover:bg-stock-soft hover:text-red">
+                <p><ArchiveNumber value={r.archive_number} /></p>
                 <h3 className="mb-6 mt-2 text-entry"><Link href={`/index/${r.slug}`} className="row-link">{r.title}</Link></h3>
-                <ClassificationLabel code={r.category_code} name={r.category_name} />
+                <ClassificationLabel code={r.category_code} name={r.category_name} className="mt-auto text-ink-soft" />
               </li>
             ))}
           </ul>
